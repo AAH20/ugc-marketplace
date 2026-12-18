@@ -8,8 +8,17 @@ again at "/payments" under "/api/v1"), producing doubled segments such as
 
 from __future__ import annotations
 
-import re
+import pytest
 
+# langchain_core is an optional vendor dependency; importing ugc_marketplace.main
+# transitively pulls it in through agents.content_moderation.image_moderation.
+# Skip this module when langchain_core is absent rather than breaking collection.
+pytest.importorskip(
+    "langchain_core",
+    reason="langchain_core is an optional vendor dependency; route-path tests require it",
+)
+
+import re
 from ugc_marketplace.main import app
 
 # A doubled segment: the same path component appearing twice in a row,

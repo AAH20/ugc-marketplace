@@ -1,8 +1,24 @@
 """Integration tests for Alembic migrations."""
 import os
-import pytest
 import subprocess
+import sys
 import tempfile
+from pathlib import Path
+
+import pytest
+
+# alembic is an optional vendor dependency (database migration tool). These
+# tests shell out to the `alembic` CLI — skip the whole file when absent.
+pytest.importorskip(
+    "alembic",
+    reason="alembic is an optional vendor dependency; migration tests require it",
+)
+
+# Ensure the `alembic` console script (installed in the same venv as the test
+# runner) is on PATH for subprocess calls. Running `.venv/bin/python -m pytest`
+# does not automatically put `.venv/bin` on PATH.
+_env_venv_bin = str(Path(sys.executable).parent)
+os.environ["PATH"] = _env_venv_bin + os.pathsep + os.environ.get("PATH", "")
 
 
 class TestAlembicMigration:

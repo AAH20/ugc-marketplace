@@ -23,6 +23,17 @@ from __future__ import annotations
 
 import importlib
 
+import pytest
+
+# ugc_marketplace.main transitively imports langchain_core through
+# agents.content_moderation.image_moderation. langchain_core is an optional
+# vendor dependency — skip this module when it's absent rather than breaking
+# collection.
+pytest.importorskip(
+    "langchain_core",
+    reason="langchain_core is an optional vendor dependency; bootstrap tests require it",
+)
+
 
 def test_app_module_is_importable():
     """The ASGI app module must import cleanly (it raised SyntaxError before)."""
